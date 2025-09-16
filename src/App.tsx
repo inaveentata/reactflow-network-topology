@@ -9,6 +9,7 @@ import { CustomNode } from './components/flow-ui/CustomNode';
 import { CustomEdge } from './components/flow-ui/CustomEdges/CustomEdge';
 import { useElkLayout } from './hooks/useElkLayout';
 import { useCallback, useState } from 'react';
+import CustomConnectionLine from './components/flow-ui/CustomConnectionLine';
 
 function App() {
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
@@ -63,6 +64,7 @@ function App() {
         onInit={setReactFlowInstance}
         nodeTypes={{ custom: CustomNode }}
         edgeTypes={{ custom: CustomEdge }}
+        connectionLineComponent={CustomConnectionLine}
       >
         <Background variant={BackgroundVariant.Lines} gap={40} />
         <Controls />

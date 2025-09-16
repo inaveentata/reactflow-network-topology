@@ -36,7 +36,7 @@ const getStatusStyles = (status: 'idle' | 'healthy' | 'problematic') => {
   }
 };
 
-export const CustomNode = ({ data }: CustomNodeProps) => {
+export const CustomNode = ({ data, isConnectable }: CustomNodeProps) => {
   const statusStyles = getStatusStyles(data.status);
 
   return (
@@ -75,12 +75,14 @@ export const CustomNode = ({ data }: CustomNodeProps) => {
           position={Position.Left}
           id="left"
           status={data.status}
+          isConnectable={isConnectable}
         />
         <CustomHandle
           type="source"
           position={Position.Right}
           id="right"
           status={data.status}
+          isConnectable={isConnectable}
         />
       </Box>
 
