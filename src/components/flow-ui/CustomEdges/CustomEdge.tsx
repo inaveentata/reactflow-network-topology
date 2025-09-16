@@ -1,5 +1,11 @@
-import { StepEdge, useNodes } from "@xyflow/react";
-import type { EdgeProps } from "@xyflow/react";
+import { useNodes, StepEdge } from "@xyflow/react";
+import { SmartEdge } from "./SmartEdge";
+import {
+    svgDrawOrthogonalStepPath,
+    pathfindingAStarNoDiagonal,
+} from "./functions";
+import type { SmartEdgeOptions } from "./SmartEdge";
+import type { Edge, EdgeProps, Node } from "@xyflow/react";
 import { useMemo } from "react";
 
 type NodeData = {
@@ -7,6 +13,14 @@ type NodeData = {
     label: string;
     ipAddress: string;
     location: string;
+};
+
+const CustomEdgeConfiguration: SmartEdgeOptions = {
+    drawEdge: svgDrawOrthogonalStepPath,
+    generatePath: pathfindingAStarNoDiagonal,
+    fallback: StepEdge,
+    gridRatio: 5, // Smaller grid for better pathfinding with small nodes
+    nodePadding: 5, // Reduced padding for small nodes
 };
 
 // Status-based color logic
@@ -34,8 +48,11 @@ const getEdgeStyle = (sourceStatus: string, targetStatus: string) => {
     };
 };
 
-export function CustomEdge(props: EdgeProps) {
-    const nodes = useNodes();
+export function CustomEdge<
+    EdgeType extends Edge = Edge,
+    NodeType extends Node = Node,
+>(props: EdgeProps<EdgeType>) {
+    const nodes = useNodes<NodeType>();
 
     // Find source and target nodes to get their status
     const sourceNode = nodes.find(node => node.id === props.source);
@@ -50,8 +67,10 @@ export function CustomEdge(props: EdgeProps) {
     );
 
     return (
-        <StepEdge
+        <SmartEdge<EdgeType, NodeType>
             {...props}
+            options={CustomEdgeConfiguration}
+            nodes={nodes}
             style={edgeStyle}
         />
     );
