@@ -54,12 +54,23 @@ export function CustomEdge<
 >(props: EdgeProps<EdgeType>) {
     const nodes = useNodes<NodeType>();
 
-    // Find source and target nodes to get their status
-    const sourceNode = nodes.find(node => node.id === props.source);
-    const targetNode = nodes.find(node => node.id === props.target);
+    // Get edge status from edge data, fallback to node statuses if not available
+    const edgeStatus = (props.data as { status?: string; })?.status;
 
-    const sourceStatus: string = (sourceNode?.data as NodeData)?.status || 'idle';
-    const targetStatus: string = (targetNode?.data as NodeData)?.status || 'idle';
+    let sourceStatus: string = 'idle';
+    let targetStatus: string = 'idle';
+
+    if (edgeStatus) {
+        // Use edge's own status
+        sourceStatus = edgeStatus;
+        targetStatus = edgeStatus;
+    } else {
+        // Fallback to node statuses for backward compatibility
+        const sourceNode = nodes.find(node => node.id === props.source);
+        const targetNode = nodes.find(node => node.id === props.target);
+        sourceStatus = (sourceNode?.data as NodeData)?.status || 'idle';
+        targetStatus = (targetNode?.data as NodeData)?.status || 'idle';
+    }
 
     const edgeStyle = useMemo(() =>
         getEdgeStyle(sourceStatus, targetStatus),

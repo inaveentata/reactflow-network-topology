@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Node, Edge } from '@xyflow/react';
-import { applyElkLayout, createHierarchicalLayout } from '../utils/layout';
+import { applyElkLayout } from '../utils/layout';
 
 export const useElkLayout = (initialNodes: Node[], initialEdges: Edge[]) => {
     const [nodes, setNodes] = useState<Node[]>(initialNodes);

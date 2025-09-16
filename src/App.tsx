@@ -4,7 +4,7 @@ import {
   type ReactFlowInstance
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { mockEdges, mockNodes } from './mock-data/nodes';
+import { mockNodes, mockEdges } from './mock-data';
 import { CustomNode } from './components/flow-ui/CustomNode';
 import { CustomEdge } from './components/flow-ui/CustomEdges/CustomEdge';
 import { useElkLayout } from './hooks/useElkLayout';
@@ -23,7 +23,11 @@ function App() {
     [setEdges],
   );
   const onConnect = useCallback(
-    (params: Connection) => setEdges((edgesSnapshot) => addEdge({ ...params, type: 'custom' }, edgesSnapshot)),
+    (params: Connection) => setEdges((edgesSnapshot) => addEdge({
+      ...params,
+      type: 'custom',
+      data: { status: 'idle' } // Default status for new edges
+    }, edgesSnapshot)),
     [setEdges],
   );
 
