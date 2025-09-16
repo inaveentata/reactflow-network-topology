@@ -6,25 +6,102 @@ import { css } from "@emotion/css";
 type CustomNodeProps = NodeProps & {
   data: {
     label: string;
+    ipAddress: string;
+    location: string;
+    status: 'idle' | 'healthy' | 'problematic';
   };
 };
 
+const getStatusStyles = (status: 'idle' | 'healthy' | 'problematic') => {
+  switch (status) {
+    case 'healthy':
+      return {
+        background: '#E6FFE6',
+        border: '2px solid #22C55E',
+        handleColor: '#22C55E'
+      };
+    case 'problematic':
+      return {
+        background: '#FEE2E2',
+        border: '2px solid #EF4444',
+        handleColor: '#EF4444'
+      };
+    case 'idle':
+    default:
+      return {
+        background: '#EEEBFF',
+        border: '1px solid #AAA5C3',
+        handleColor: '#AAA5C3'
+      };
+  }
+};
+
 export const CustomNode = ({ data }: CustomNodeProps) => {
+  const statusStyles = getStatusStyles(data.status);
+
   return (
     <Box className={css({
-      width: 56,
-      height: 40,
-      background: "#EEEBFF",
-      borderRadius: 8,
-      padding: 4,
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      justifyContent: "center",
+      position: "relative",
     })}>
-      <Text>{data.label}</Text>
-      <CustomHandle style={{ left: 9, top: 2 }} type="source" position={Position.Top} id="left" />
-      <CustomHandle style={{ left: 39, top: 2 }} type="target" position={Position.Top} id="right" />
+      {/* Node Label - Above the container */}
+      <Text
+        fontSize="6px"
+        fontWeight="medium"
+        color="black"
+        textAlign="center"
+      >
+        {data.label}
+      </Text>
+
+      {/* Node Container */}
+      <Box className={css({
+        width: 56,
+        height: 40,
+        background: statusStyles.background,
+        border: statusStyles.border,
+        borderRadius: 8,
+        padding: 4,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "relative",
+      })}>
+        {/* Handles */}
+        <CustomHandle
+          type="source"
+          position={Position.Right}
+          id="left"
+          status={data.status}
+        />
+        <CustomHandle
+          type="target"
+          position={Position.Left}
+          id="right"
+          status={data.status}
+        />
+      </Box>
+
+      {/* IP Address - Below the container */}
+      <Text
+        fontSize="6px"
+        color="gray.600"
+        mt={0.5}
+        textAlign="center"
+      >
+        {data.ipAddress}
+      </Text>
+
+      {/* Location - Below IP address */}
+      <Text
+        fontSize="6px"
+        color="gray.600"
+        textAlign="center"
+      >
+        {data.location}
+      </Text>
     </Box>
   );
 };
