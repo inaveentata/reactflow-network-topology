@@ -72,13 +72,13 @@ export const CustomNode = ({ data }: CustomNodeProps) => {
         {/* Handles */}
         <CustomHandle
           type="source"
-          position={Position.Right}
+          position={Position.Left}
           id="left"
           status={data.status}
         />
         <CustomHandle
           type="target"
-          position={Position.Left}
+          position={Position.Right}
           id="right"
           status={data.status}
         />

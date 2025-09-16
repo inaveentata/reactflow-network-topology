@@ -74,30 +74,30 @@ export const mockEdges = [
         id: "edge-1",
         source: "node-1",
         target: "node-2",
-        type: "dotted"
+        type: "custom"
     },
     {
         id: "edge-2",
         source: "node-2",
         target: "node-3",
-        type: "dotted"
+        type: "custom"
     },
     {
         id: "edge-3",
         source: "node-1",
         target: "node-4",
-        type: "dotted"
+        type: "custom"
     },
     {
         id: "edge-4",
         source: "node-4",
         target: "node-5",
-        type: "dotted"
+        type: "custom"
     },
     {
         id: "edge-5",
         source: "node-5",
         target: "node-6",
-        type: "dotted"
+        type: "custom"
     }
 ];
