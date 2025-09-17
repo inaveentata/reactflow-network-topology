@@ -10,7 +10,7 @@ import { CustomEdge } from './components/flow-ui/CustomEdges/CustomEdge';
 import { useElkLayout } from './hooks/useElkLayout';
 import { useCallback, useState } from 'react';
 import CustomConnectionLine from './components/flow-ui/CustomConnectionLine';
-import ExpandableEdge from './components/flow-ui/ExpandableEdge';
+import { ExpandableEdge } from './components/flow-ui/ExpandableEdge';
 
 function App() {
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);

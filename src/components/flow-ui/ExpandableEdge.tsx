@@ -1,11 +1,17 @@
-import type { EdgeProps } from '@xyflow/react';
+import type { EdgeProps, Node, Edge } from '@xyflow/react';
+import { useNodes, StepEdge } from "@xyflow/react";
+import { SmartEdge } from "./CustomEdges/SmartEdge";
+import {
+    svgDrawOrthogonalStepPath,
+    pathfindingAStarNoDiagonal,
+} from "./CustomEdges/functions";
+import type { SmartEdgeOptions } from "./CustomEdges/SmartEdge";
+import { getSmartEdge } from "./CustomEdges/getSmartEdge";
+import { useMemo } from 'react';
 
-interface ExpandableEdgeProps extends EdgeProps {
-    id: string;
-    sourceX: number;
-    sourceY: number;
-    targetX: number;
-    targetY: number;
+interface ExpandableEdgeProps<
+    EdgeType extends Edge = Edge,
+> extends EdgeProps<EdgeType> {
     data?: {
         gridNodes?: Array<{ id: number; row: number; col: number; status: string; }>;
         nodeCount?: number;
@@ -17,24 +23,76 @@ interface ExpandableEdgeProps extends EdgeProps {
         connectionColor?: string;
         connectionWidth?: number;
         onNodeClick?: (node: { id: number; row: number; col: number; status: string; x: number; y: number; }) => void;
+        showBackbone?: boolean; // Whether to show the main backbone line
+        backboneOnly?: boolean; // If true, only show backbone (no grid nodes)
     };
-    markerEnd?: string;
-    style?: React.CSSProperties;
 }
 
-const ExpandableEdge = ({
-    id,
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    data,
-    style = {},
-}: ExpandableEdgeProps) => {
-    // Calculate the horizontal backbone line
-    const backboneY = (sourceY + targetY) / 2; // Center between source and target
-    const backboneStartX = sourceX;
-    const backboneEndX = targetX;
+// SmartEdge configuration for the backbone
+const ExpandableEdgeConfiguration: SmartEdgeOptions = {
+    drawEdge: svgDrawOrthogonalStepPath,
+    generatePath: pathfindingAStarNoDiagonal,
+    fallback: StepEdge,
+    gridRatio: 5,
+    nodePadding: 5,
+};
+
+export function ExpandableEdge<
+    EdgeType extends Edge = Edge,
+    NodeType extends Node = Node,
+>(props: ExpandableEdgeProps<EdgeType>) {
+    const nodes = useNodes<NodeType>();
+    const { data, style = {}, sourceX, sourceY, targetX, targetY } = props;
+
+    // Get the actual SmartEdge path data for accurate positioning
+    const smartEdgeData = useMemo(() => {
+        const result = getSmartEdge({
+            sourceX,
+            sourceY,
+            targetX,
+            targetY,
+            sourcePosition: props.sourcePosition,
+            targetPosition: props.targetPosition,
+            nodes,
+            options: ExpandableEdgeConfiguration,
+        });
+
+        if (result instanceof Error) {
+            // Fallback to simple positioning if SmartEdge fails
+            return {
+                edgeCenterX: (sourceX + targetX) / 2,
+                edgeCenterY: (sourceY + targetY) / 2,
+                backboneStartX: sourceX,
+                backboneStartY: sourceY,
+                backboneEndX: targetX,
+                backboneEndY: targetY,
+            };
+        }
+
+        return {
+            ...result,
+            backboneStartX: sourceX,
+            backboneStartY: sourceY,
+            backboneEndX: targetX,
+            backboneEndY: targetY,
+        };
+    }, [sourceX, sourceY, targetX, targetY, props.sourcePosition, props.targetPosition, nodes]);
+
+    // Early return if only backbone is needed
+    if (data?.backboneOnly) {
+        return (
+            <SmartEdge<EdgeType, NodeType>
+                {...props}
+                options={ExpandableEdgeConfiguration}
+                nodes={nodes}
+                style={style}
+            />
+        );
+    }
+
+    // Use SmartEdge center point for backbone positioning
+    const backboneStartX = smartEdgeData.backboneStartX;
+    const backboneEndX = smartEdgeData.backboneEndX;
 
     // Dynamic grid calculation function based on network complexity
     const calculateGridLayout = (nodeCount: number) => {
@@ -133,7 +191,7 @@ const ExpandableEdge = ({
         const maxCols = pattern[row] || 1; // Get actual number of nodes in this row
 
         const totalWidth = (maxCols - 1) * nodeSpacing;
-        const startX = backboneStartX + (backboneEndX - backboneStartX) / 2 - totalWidth / 2;
+        const startX = smartEdgeData.edgeCenterX - totalWidth / 2;
 
         const x = startX + col * nodeSpacing;
 
@@ -143,11 +201,11 @@ const ExpandableEdge = ({
 
         let y;
         if (rows === 1) {
-            y = backboneY; // Single row at backbone level
+            y = smartEdgeData.edgeCenterY; // Single row at SmartEdge center level
         } else {
-            // Distribute rows evenly above and below the backbone
+            // Distribute rows evenly above and below the SmartEdge center
             const midRow = (rows - 1) / 2;
-            y = backboneY + (row - midRow) * rowSpacing;
+            y = smartEdgeData.edgeCenterY + (row - midRow) * rowSpacing;
         }
 
         return { x, y };
@@ -161,9 +219,9 @@ const ExpandableEdge = ({
             gradientId: string;
         }> = [];
 
-        // Define reference points on the backbone
-        const leftReferenceX = backboneStartX + (backboneEndX - backboneStartX) * 0.25;
-        const rightReferenceX = backboneStartX + (backboneEndX - backboneStartX) * 0.75;
+        // Define reference points on the backbone using SmartEdge center
+        const leftReferenceX = smartEdgeData.edgeCenterX - (backboneEndX - backboneStartX) * 0.125;
+        const rightReferenceX = smartEdgeData.edgeCenterX + (backboneEndX - backboneStartX) * 0.125;
 
         // Create curved connections for each row
         const { rows } = calculateGridLayout(nodeCount);
@@ -176,8 +234,8 @@ const ExpandableEdge = ({
 
                 // Curved connection from left reference point to first node
                 const leftControlX = leftReferenceX + (firstNode.x - leftReferenceX) * 0.1;
-                const leftControlY = backboneY + (firstNode.y - backboneY) * 0.3;
-                const leftPath = `M ${leftReferenceX} ${backboneY} Q ${leftControlX} ${leftControlY} ${firstNode.x} ${firstNode.y}`;
+                const leftControlY = smartEdgeData.edgeCenterY + (firstNode.y - smartEdgeData.edgeCenterY) * 0.25;
+                const leftPath = `M ${leftReferenceX} ${smartEdgeData.edgeCenterY} Q ${leftControlX} ${leftControlY} ${firstNode.x} ${firstNode.y}`;
 
                 connections.push({
                     id: `curved-first-${row}`,
@@ -188,8 +246,8 @@ const ExpandableEdge = ({
                 // Curved connection from right reference point to last node (only if different from first)
                 if (rowNodes.length > 1) {
                     const rightControlX = rightReferenceX + (lastNode.x - rightReferenceX) * 0.1;
-                    const rightControlY = backboneY + (lastNode.y - backboneY) * 0.3;
-                    const rightPath = `M ${rightReferenceX} ${backboneY} Q ${rightControlX} ${rightControlY} ${lastNode.x} ${lastNode.y}`;
+                    const rightControlY = smartEdgeData.edgeCenterY + (lastNode.y - smartEdgeData.edgeCenterY) * 0.25;
+                    const rightPath = `M ${rightReferenceX} ${smartEdgeData.edgeCenterY} Q ${rightControlX} ${rightControlY} ${lastNode.x} ${lastNode.y}`;
 
                     connections.push({
                         id: `curved-last-${row}`,
@@ -242,21 +300,19 @@ const ExpandableEdge = ({
 
     return (
         <g>
-            {/* Thick horizontal backbone line */}
-            <line
-                id={id}
-                x1={backboneStartX}
-                y1={backboneY}
-                x2={backboneEndX}
-                y2={backboneY}
-                style={{
-                    ...style,
-                    stroke: '#22C55E', // Green color for backbone
-                    strokeWidth: 2,
-                    fill: 'none',
-                }}
-                className="react-flow__edge-path"
-            />
+            {/* SmartEdge backbone with intelligent pathfinding */}
+            {(data?.showBackbone !== false) && (
+                <SmartEdge<EdgeType, NodeType>
+                    {...props}
+                    options={ExpandableEdgeConfiguration}
+                    nodes={nodes}
+                    style={{
+                        ...style,
+                        stroke: '#22C55E', // Green color for backbone
+                        strokeWidth: 2,
+                    }}
+                />
+            )}
 
             {/* Render curved connections from backbone to nodes */}
             {curvedConnections.map((connection: { id: string; pathData: string; gradientId: string; }) => (
@@ -310,10 +366,10 @@ const ExpandableEdge = ({
                     <linearGradient
                         key={connection.gradientId}
                         id={connection.gradientId}
-                        x1={backboneStartX}
-                        y1={backboneY}
-                        x2={backboneEndX}
-                        y2={backboneY}
+                        x1={smartEdgeData.edgeCenterX - 50}
+                        y1={smartEdgeData.edgeCenterY}
+                        x2={smartEdgeData.edgeCenterX + 50}
+                        y2={smartEdgeData.edgeCenterY}
                         gradientUnits="userSpaceOnUse"
                     >
                         <stop
@@ -331,6 +387,4 @@ const ExpandableEdge = ({
             </defs>
         </g>
     );
-};
-
-export default ExpandableEdge;
+}
