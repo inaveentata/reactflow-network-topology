@@ -6,9 +6,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 50, y: 50 },
         data: {
-            label: "EdgeRouter-1",
+            label: "N-1",
             ipAddress: "192.20.31.1",
-            location: "Sena Bhavan",
+            location: "Location 1",
             status: "healthy"
         }
     },
@@ -17,9 +17,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 50, y: 200 },
         data: {
-            label: "EdgeRouter-2",
+            label: "N-2",
             ipAddress: "192.20.31.2",
-            location: "Sena Bhavan",
+            location: "Location 2",
             status: "healthy"
         }
     },
@@ -28,9 +28,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 200, y: 50 },
         data: {
-            label: "MAR-1",
+            label: "M-1",
             ipAddress: "192.20.37.1",
-            location: "Sena Bhavan",
+            location: "Location 1",
             status: "healthy"
         }
     },
@@ -39,9 +39,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 350, y: 50 },
         data: {
-            label: "MAR-2",
+            label: "M-2",
             ipAddress: "192.20.37.2",
-            location: "Sena Bhavan",
+            location: "Location 2",
             status: "healthy"
         }
     },
@@ -50,9 +50,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 200, y: 200 },
         data: {
-            label: "MAR-3",
+            label: "M-3",
             ipAddress: "192.20.37.3",
-            location: "Sena Bhavan",
+            location: "Location 3",
             status: "problematic"
         }
     },
@@ -61,9 +61,9 @@ export const mockNodes: Node[] = [
         type: "custom",
         position: { x: 350, y: 200 },
         data: {
-            label: "MAR-4",
+            label: "M-4",
             ipAddress: "192.20.37.4",
-            location: "Sena Bhavan",
+            location: "Location 4",
             status: "idle"
         }
     }
