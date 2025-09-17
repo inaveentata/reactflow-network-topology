@@ -41,18 +41,20 @@ export const mockEdges: Edge[] = [
         id: "edge-5",
         source: "mar-1",
         target: "mar-2",
-        type: "custom",
+        type: "expandable",
         data: {
-            status: "healthy"
+            status: "healthy",
+            nodeCount: 8 // Smaller network between these nodes
         }
     },
     {
         id: "edge-6",
         source: "mar-3",
         target: "mar-4",
-        type: "custom",
+        type: "expandable",
         data: {
-            status: "problematic"
+            status: "problematic",
+            nodeCount: 15 // Larger network between these nodes
         }
     }
 ];

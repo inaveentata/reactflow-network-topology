@@ -14,7 +14,6 @@ export default function CustomConnectionLine({ fromX, fromY, toX, toY }: CustomC
                 strokeDasharray="5,5"
                 stroke="#6B7280"
                 strokeWidth={1.5}
-                className="animated"
                 d={`M${fromX},${fromY} L ${toX},${toY}`}
             />
         </g>

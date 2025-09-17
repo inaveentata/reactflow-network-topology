@@ -10,6 +10,7 @@ import { CustomEdge } from './components/flow-ui/CustomEdges/CustomEdge';
 import { useElkLayout } from './hooks/useElkLayout';
 import { useCallback, useState } from 'react';
 import CustomConnectionLine from './components/flow-ui/CustomConnectionLine';
+import ExpandableEdge from './components/flow-ui/ExpandableEdge';
 
 function App() {
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
@@ -63,8 +64,9 @@ function App() {
         edges={edges}
         onInit={setReactFlowInstance}
         nodeTypes={{ custom: CustomNode }}
-        edgeTypes={{ custom: CustomEdge }}
+        edgeTypes={{ custom: CustomEdge, expandable: ExpandableEdge }}
         connectionLineComponent={CustomConnectionLine}
+        maxZoom={5}
       >
         <Background variant={BackgroundVariant.Lines} gap={40} />
         <Controls />
