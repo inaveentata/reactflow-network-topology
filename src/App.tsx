@@ -66,7 +66,6 @@ function App() {
         nodeTypes={{ custom: CustomNode }}
         edgeTypes={{ custom: CustomEdge, expandable: ExpandableEdge }}
         connectionLineComponent={CustomConnectionLine}
-        maxZoom={5}
       >
         <Background variant={BackgroundVariant.Lines} gap={40} />
         <Controls />
