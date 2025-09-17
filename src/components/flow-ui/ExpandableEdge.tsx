@@ -115,16 +115,16 @@ const ExpandableEdge = ({
 
     const nodeCount = calculateDynamicNodeCount();
     const gridNodes = generateGridNodes(data?.gridNodes, nodeCount);
-    const nodeRadius = data?.nodeRadius || 2;
+    const nodeRadius = data?.nodeRadius || 2.55;
     const healthyColor = data?.healthyColor || '#10b981';
     const problematicColor = data?.problematicColor || '#ef4444';
     const idleColor = data?.idleColor || '#6b7280';
-    const connectionColor = data?.connectionColor || '#6b7280';
-    const connectionWidth = data?.connectionWidth || 0.5;
+    const connectionColor = data?.connectionColor || '#a9a5c0';
+    const connectionWidth = data?.connectionWidth || 1;
 
     // Grid configuration
-    const nodeSpacing = 15; // Horizontal spacing between nodes
-    const backboneOffset = 20; // Distance from backbone to first row
+    const nodeSpacing = 10; // Horizontal spacing between nodes
+    const backboneOffset = 12; // Distance from backbone to first row
 
     // Function to calculate grid position for a node
     const getGridPosition = (row: number, col: number) => {
@@ -175,7 +175,7 @@ const ExpandableEdge = ({
                 const lastNode = rowNodes[rowNodes.length - 1];
 
                 // Curved connection from left reference point to first node
-                const leftControlX = leftReferenceX + (firstNode.x - leftReferenceX) * 0.5;
+                const leftControlX = leftReferenceX + (firstNode.x - leftReferenceX) * 0.1;
                 const leftControlY = backboneY + (firstNode.y - backboneY) * 0.3;
                 const leftPath = `M ${leftReferenceX} ${backboneY} Q ${leftControlX} ${leftControlY} ${firstNode.x} ${firstNode.y}`;
 
@@ -187,7 +187,7 @@ const ExpandableEdge = ({
 
                 // Curved connection from right reference point to last node (only if different from first)
                 if (rowNodes.length > 1) {
-                    const rightControlX = rightReferenceX + (lastNode.x - rightReferenceX) * 0.5;
+                    const rightControlX = rightReferenceX + (lastNode.x - rightReferenceX) * 0.1;
                     const rightControlY = backboneY + (lastNode.y - backboneY) * 0.3;
                     const rightPath = `M ${rightReferenceX} ${backboneY} Q ${rightControlX} ${rightControlY} ${lastNode.x} ${lastNode.y}`;
 
@@ -291,6 +291,8 @@ const ExpandableEdge = ({
                         cx={node.x}
                         cy={node.y}
                         r={nodeRadius}
+                        stroke="white"
+                        strokeWidth={1}
                         fill={
                             node.status === 'healthy' ? healthyColor :
                                 node.status === 'problematic' ? problematicColor :
